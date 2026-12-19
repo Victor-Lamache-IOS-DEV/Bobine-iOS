@@ -42,7 +42,7 @@ struct SignInView: View {
                 Text(error).font(.footnote).foregroundStyle(.orange).multilineTextAlignment(.center)
             }
             Spacer()
-            Text("Bobine lit seulement ton Drive : il ne modifie et ne supprime jamais rien dessus.")
+            Text("Bobine ne modifie ni ne supprime jamais tes films. Il écrit seulement ta progression dans le dossier « Bobine Sync » de ton Drive, pour la partager avec le PC.")
                 .font(.caption).foregroundStyle(Color(white: 0.4)).multilineTextAlignment(.center)
         }
         .padding(28)
@@ -69,6 +69,7 @@ struct SettingsView: View {
     @EnvironmentObject private var auth: GoogleAuth
     @EnvironmentObject private var library: Library
     @EnvironmentObject private var downloads: Downloads
+    @EnvironmentObject private var sync: Sync
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("driveFolder") private var folder = "Films"
@@ -97,13 +98,36 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    TextField("Clé API ou jeton de lecture", text: $tmdbKey)
+                    LabeledContent("Dernière synchro") {
+                        if let d = sync.lastSync {
+                            Text(d, style: .relative)
+                        } else {
+                            Text("jamais")
+                        }
+                    }
+                    if let e = sync.lastError {
+                        Text(e).font(.caption).foregroundStyle(.orange)
+                    }
+                    Button("Synchroniser maintenant") {
+                        Task { @MainActor in await sync.run() }
+                    }
+                } header: {
+                    Text("Reprise partagée avec le PC")
+                } footer: {
+                    Text("Ta position dans chaque film et ta liste passent par le dossier « Bobine Sync » de ton Drive. Sans connexion, tout marche quand même et la synchro se fait au retour du réseau.")
+                }
+
+                Section {
+                    TextField("Clé intégrée", text: $tmdbKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    Button("Recharger les affiches et infos") {
+                        Task { @MainActor in await library.reloadMeta() }
+                    }
                 } header: {
-                    Text("Affiches et résumés (TMDB)")
+                    Text("Affiches et infos (TMDB)")
                 } footer: {
-                    Text("La même clé gratuite que dans Bobine sur le PC (themoviedb.org → Paramètres → API).")
+                    Text("Laisse vide pour utiliser la clé intégrée.")
                 }
 
                 Section("Stockage") {
@@ -122,10 +146,7 @@ struct SettingsView: View {
                 }
             }
             .onDisappear {
-                Task { @MainActor in
-                    library.resetMetaIfKeyChanged()
-                    await library.refresh()
-                }
+                Task { @MainActor in await library.refresh() }
             }
             .confirmationDialog("Supprimer tous les films du téléphone ?", isPresented: $confirmDeleteAll, titleVisibility: .visible) {
                 Button("Tout supprimer", role: .destructive) { downloads.deleteAll() }
@@ -135,6 +156,7 @@ struct SettingsView: View {
             .confirmationDialog("Se déconnecter de Google Drive ?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Se déconnecter", role: .destructive) {
                     auth.signOut()
+                    Sync.shared.reset()
                     dismiss()
                 }
             } message: {

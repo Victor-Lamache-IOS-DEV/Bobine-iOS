@@ -1,15 +1,35 @@
 import Foundation
 
+struct CastMember: Codable, Hashable {
+    var name: String
+    var character: String?
+    var profile: String?
+
+    var photoURL: URL? { profile.flatMap { URL(string: TMDB.images + "/w185" + $0) } }
+}
+
 struct FilmMeta: Codable, Hashable {
+    static let currentVersion = 2
+
+    var version: Int = FilmMeta.currentVersion
+    var tmdbID: Int?
     var title: String?
+    var originalTitle: String?
     var overview: String?
+    var tagline: String?
+    var releaseDate: String?
+    var runtime: Int?
     var poster: String?
     var backdrop: String?
     var rating: Double?
+    var genres: [String]?
+    var director: String?
+    var cast: [CastMember]?
     var none: Bool = false
 
     var posterURL: URL? { poster.flatMap { URL(string: TMDB.images + "/w342" + $0) } }
-    var backdropURL: URL? { backdrop.flatMap { URL(string: TMDB.images + "/w780" + $0) } }
+    var backdropURL: URL? { backdrop.flatMap { URL(string: TMDB.images + "/w1280" + $0) } }
+    var year: Int? { releaseDate.flatMap { Int($0.prefix(4)) } }
 }
 
 struct Film: Identifiable, Hashable {
@@ -34,18 +54,26 @@ struct Film: Identifiable, Hashable {
     }
 
     var quality: String? {
-        guard let h = file.videoMediaMetadata?.height, let w = file.videoMediaMetadata?.width else { return nil }
+        guard let h = file.videoMediaMetadata?.height, let w = file.videoMediaMetadata?.width else {
+            let n = file.name.lowercased()
+            if n.contains("2160p") || n.contains("4k") || n.contains("uhd") { return "4K" }
+            if n.contains("1080p") || n.contains("720p") { return "HD" }
+            return nil
+        }
         if w >= 3000 || h >= 2000 { return "4K" }
-        if w >= 1800 || h >= 1000 { return "HD" }
+        if w >= 1200 || h >= 700 { return "HD" }
         return nil
     }
 
     var thumbnailURL: URL? {
         guard let t = file.thumbnailLink else { return nil }
         // Ask Google for a bigger frame than the default 220 px.
-        let bigger = t.replacingOccurrences(of: #"=s\d+$"#, with: "=s640", options: .regularExpression)
+        let bigger = t.replacingOccurrences(of: #"=s\d+$"#, with: "=s800", options: .regularExpression)
         return URL(string: bigger)
     }
+
+    /// Key shared with Bobine on the PC: the file name, which is the same on both sides.
+    var syncKey: String { file.name.lowercased() }
 }
 
 enum NameParser {

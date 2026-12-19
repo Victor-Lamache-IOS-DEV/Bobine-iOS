@@ -25,10 +25,15 @@ final class GoogleAuth: NSObject, ObservableObject, ASWebAuthenticationPresentat
     private var accessToken: String?
     private var expiry = Date.distantPast
     private var webSession: ASWebAuthenticationSession?
-    private let scope = "https://www.googleapis.com/auth/drive.readonly"
+    /// Read the films (drive.readonly) and write only the files Bobine creates itself (drive.file):
+    /// its progress file in "Bobine Sync". The films are never modified.
+    private let scope = "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file"
+    /// Bumped when the scopes change, so the app asks to sign in again once.
+    private static let scopeVersion = 2
 
     override init() {
         signedIn = Keychain.get("refresh_token") != nil
+            && UserDefaults.standard.integer(forKey: "authScopeVersion") == Self.scopeVersion
         super.init()
     }
 
@@ -78,6 +83,7 @@ final class GoogleAuth: NSObject, ObservableObject, ASWebAuthenticationPresentat
         ])
         guard let refresh = json["refresh_token"] as? String else { throw AuthError.server("pas de jeton de rafraîchissement") }
         Keychain.set(refresh, for: "refresh_token")
+        UserDefaults.standard.set(Self.scopeVersion, forKey: "authScopeVersion")
         apply(json)
         signedIn = true
     }

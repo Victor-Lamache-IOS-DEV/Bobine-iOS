@@ -24,12 +24,12 @@ final class PlayerModel: NSObject, ObservableObject, VLCMediaPlayerDelegate {
     private var lastSave = Date()
     private var restoredTracks = false
 
-    init(film: Film, url: URL, subtitles: [URL]) {
+    init(film: Film, url: URL, subtitles: [URL], fromStart: Bool) {
         self.film = film
         super.init()
         if let d = film.duration { duration = d }
         let media = VLCMedia(url: url)
-        let start = WatchState.shared.resumePosition(film.id)
+        let start = fromStart ? 0 : WatchState.shared.resumePosition(film.id)
         if start > 0 { media.addOption(":start-time=\(Int(start))") }
         player.media = media
         player.delegate = self
@@ -150,8 +150,11 @@ struct PlayerView: View {
     @State private var scrub: Double?
     @State private var closed = false
 
-    init(film: Film, title: String, url: URL, subtitles: [URL], onClose: @escaping (_ finished: Bool) -> Void) {
-        _model = StateObject(wrappedValue: PlayerModel(film: film, url: url, subtitles: subtitles))
+    @State private var skipFeedback: Int32?
+
+    init(film: Film, title: String, url: URL, subtitles: [URL], fromStart: Bool = false,
+         onClose: @escaping (_ finished: Bool) -> Void) {
+        _model = StateObject(wrappedValue: PlayerModel(film: film, url: url, subtitles: subtitles, fromStart: fromStart))
         self.title = title
         self.onClose = onClose
     }
@@ -163,8 +166,21 @@ struct PlayerView: View {
                 .ignoresSafeArea()
             Color.black.opacity(controlsVisible ? 0.35 : 0.001)
                 .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture { toggleControls() }
+            // Double tap on the left or right half: back or forward 10 s. Single tap: show/hide controls.
+            HStack(spacing: 0) {
+                tapZone(-10)
+                tapZone(10)
+            }
+            .ignoresSafeArea()
+            if let s = skipFeedback {
+                Label(s > 0 ? "+10 s" : "-10 s", systemImage: s > 0 ? "goforward.10" : "gobackward.10")
+                    .font(.headline)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .frame(maxWidth: .infinity, alignment: s > 0 ? .trailing : .leading)
+                    .padding(.horizontal, 60)
+                    .transition(.opacity)
+            }
             if controlsVisible { controls.transition(.opacity) }
         }
         .statusBarHidden(true)
@@ -257,6 +273,19 @@ struct PlayerView: View {
         }
         .foregroundStyle(.white)
         .tint(Theme.red)
+    }
+
+    private func tapZone(_ seconds: Int32) -> some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) {
+                model.jump(seconds)
+                withAnimation { skipFeedback = seconds }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    withAnimation { if skipFeedback == seconds { skipFeedback = nil } }
+                }
+            }
+            .onTapGesture(count: 1) { toggleControls() }
     }
 
     private func toggleControls() {

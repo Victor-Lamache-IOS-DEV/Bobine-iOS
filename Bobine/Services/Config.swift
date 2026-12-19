@@ -24,9 +24,16 @@ enum Config {
         return v.isEmpty ? "Films" : v
     }
 
+    /// TMDB key (posters, summaries, genres): typed once in Settings, kept out of the repo.
+    private static let defaultTMDBKey = ""
+
     static var tmdbKey: String {
-        (UserDefaults.standard.string(forKey: "tmdbKey") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let custom = (UserDefaults.standard.string(forKey: "tmdbKey") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return custom.isEmpty ? defaultTMDBKey : custom
     }
+
+    /// Name of the Drive folder (at the top of My Drive) where the PC and the iPhone share their progress.
+    static let syncFolderName = "Bobine Sync"
 
     static var deleteAfterWatching: Bool {
         UserDefaults.standard.object(forKey: "deleteAfterWatching") as? Bool ?? true

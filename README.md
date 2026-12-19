@@ -3,9 +3,14 @@
 Application iPhone native (SwiftUI) qui accompagne Bobine sur le PC : elle affiche les films du dossier
 **Films** de ton Google Drive, les télécharge directement depuis le Drive, les lit avec le moteur VLC
 (MKV, HEVC 10 bits, 4K HDR, AC3/DTS, sous-titres intégrés et `.srt`), puis les supprime du téléphone
-une fois finis. Le Drive n'est jamais modifié (accès en lecture seule).
+une fois finis. Les films du Drive ne sont jamais modifiés (lecture seule + `drive.file` pour le seul fichier de synchro).
 
 ## Fonctionnalités
+- **Accueil** façon Netflix : grande affiche, Reprendre, Sur ce téléphone, Ajoutés récemment, rangées par genre, Déjà vus.
+- **Films** : recherche (titre, acteur, réalisateur), filtres (sur le téléphone, non vus, en cours, vus, 4K, genre) et tris (ajout, titre, année, note, durée).
+- **Découvrir** (TMDB) : tendances, au cinéma, populaires, mieux notés, par genre, recherche ; fiche avec bande-annonce et où le voir en France ; **Ma liste**.
+- **Reprise et Ma liste partagées avec le PC** via `Mon Drive/Bobine Sync` (`iphone.json` écrit par l'app, `pc.json` par Bobine PC). Hors connexion, tout reste lisible ; la synchro se refait au retour du réseau.
+- Notification quand un film de Ma liste arrive sur le Drive.
 - **Catalogue** du dossier Drive « Films » (et ses sous-dossiers), recherche, affiches TMDB optionnelles.
 - **Téléchargement en arrière-plan** (URLSession background) : continue si tu quittes l'app ou verrouilles l'iPhone, avec vitesse et temps restant, reprise après coupure.
 - **Lecteur VLC** : ±10 s, barre de progression, choix de la piste audio et des sous-titres (mémorisés par film), reprise là où tu t'es arrêté, plein écran paysage.
