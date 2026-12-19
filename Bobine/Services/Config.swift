@@ -24,12 +24,16 @@ enum Config {
         return v.isEmpty ? "Films" : v
     }
 
-    /// TMDB key (posters, summaries, genres): typed once in Settings, kept out of the repo.
-    private static let defaultTMDBKey = ""
+    /// TMDB key baked in at build time from the BOBINE_TMDB_KEY secret (empty if the secret is missing).
+    static var builtInTMDBKey: String {
+        let v = (Bundle.main.object(forInfoDictionaryKey: "BobineTMDBKey") as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return v.isEmpty || v.hasPrefix("$") ? "" : v
+    }
 
+    /// Posters, summaries, genres. A key typed in Settings replaces the built-in one.
     static var tmdbKey: String {
         let custom = (UserDefaults.standard.string(forKey: "tmdbKey") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return custom.isEmpty ? defaultTMDBKey : custom
+        return custom.isEmpty ? builtInTMDBKey : custom
     }
 
     /// Name of the Drive folder (at the top of My Drive) where the PC and the iPhone share their progress.

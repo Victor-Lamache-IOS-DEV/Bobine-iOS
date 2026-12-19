@@ -30,6 +30,8 @@ targets:
         # Google OAuth client ID (type "iOS"), injected at build time from the GOOGLE_CLIENT_ID secret.
         # Leave it empty and the app asks for it in its settings instead.
         BobineGoogleClientID: "${GOOGLE_CLIENT_ID}"
+        # TMDB key, injected at build time from the BOBINE_TMDB_KEY secret (or typed in the app's Settings).
+        BobineTMDBKey: "${TMDB_KEY}"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

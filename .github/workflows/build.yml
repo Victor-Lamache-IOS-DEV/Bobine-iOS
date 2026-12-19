@@ -68,6 +68,7 @@ jobs:
       - name: Generate Xcode project
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.BOBINE_GOOGLE_CLIENT_ID }}
+          TMDB_KEY: ${{ secrets.BOBINE_TMDB_KEY }}
         run: xcodegen generate --spec project.yml
 
       - name: Archive and export IPA

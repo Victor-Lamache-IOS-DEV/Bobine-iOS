@@ -118,7 +118,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    TextField("Clé intégrée", text: $tmdbKey)
+                    TextField(Config.builtInTMDBKey.isEmpty ? "Colle ta clé API TMDB" : "Clé intégrée", text: $tmdbKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Button("Recharger les affiches et infos") {
@@ -127,7 +127,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Affiches et infos (TMDB)")
                 } footer: {
-                    Text("Laisse vide pour utiliser la clé intégrée.")
+                    Text(Config.builtInTMDBKey.isEmpty ? "Clé gratuite sur themoviedb.org → Paramètres → API." : "Laisse vide pour utiliser la clé intégrée.")
                 }
 
                 Section("Stockage") {
