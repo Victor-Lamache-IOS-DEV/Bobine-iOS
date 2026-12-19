@@ -1,0 +1,49 @@
+name: Bobine
+options:
+  bundleIdPrefix: com.victorlamache
+  deploymentTarget:
+    iOS: "17.0"
+  swiftVersion: "5.9"
+
+packages:
+  VLCKitSPM:
+    url: https://github.com/koombea/vlckit-spm
+    exactVersion: 3.6.0
+
+targets:
+  Bobine:
+    type: application
+    platform: iOS
+    sources:
+      - Bobine
+    info:
+      path: Bobine/Info.plist
+      properties:
+        CFBundleDisplayName: Bobine
+        CFBundleName: Bobine
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: true
+        ITSAppUsesNonExemptEncryption: false
+        # Google OAuth client ID (type "iOS"), injected at build time from the GOOGLE_CLIENT_ID secret.
+        # Leave it empty and the app asks for it in its settings instead.
+        BobineGoogleClientID: "${GOOGLE_CLIENT_ID}"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.victorlamache.bobinedev
+        DEVELOPMENT_TEAM: A63WD37CXZ
+        CODE_SIGN_STYLE: Manual
+        PROVISIONING_PROFILE_SPECIFIER: "Victor Lamache Dev Profile"
+        CODE_SIGN_IDENTITY: "Apple Development"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - package: VLCKitSPM
