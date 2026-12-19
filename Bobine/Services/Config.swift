@@ -2,10 +2,13 @@ import Foundation
 import Security
 
 enum Config {
+    /// Victor's Google OAuth client (type iOS). Not a secret: it only identifies the app to Google.
+    private static let defaultClientID = "463421176684-fv5v5fo0d0vdm4rehm18jp6aq2i30rs2.apps.googleusercontent.com"
+
     private static var builtIn: String? {
-        guard let v = Bundle.main.object(forInfoDictionaryKey: "BobineGoogleClientID") as? String,
-              v.hasSuffix(".apps.googleusercontent.com") else { return nil }
-        return v
+        if let v = Bundle.main.object(forInfoDictionaryKey: "BobineGoogleClientID") as? String,
+           v.hasSuffix(".apps.googleusercontent.com") { return v }
+        return defaultClientID
     }
 
     /// True when the Google client ID was baked into the app at build time.

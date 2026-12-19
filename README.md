@@ -24,7 +24,7 @@ Secrets GitHub du repo :
 | `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `BUILD_PROVISION_PROFILE_BASE64`, `KEYCHAIN_PASSWORD` | identiques aux autres apps |
 | `BOBINE_GOOGLE_CLIENT_ID` | identifiant client OAuth Google de type iOS (`xxxx.apps.googleusercontent.com`) |
 
-Sans `BOBINE_GOOGLE_CLIENT_ID`, l'app demande l'identifiant sur l'écran de connexion.
+Sans `BOBINE_GOOGLE_CLIENT_ID`, l'app utilise l'identifiant inscrit dans `Config.swift`.
 
 ## Identifiant Google (une seule fois)
 1. https://console.cloud.google.com → créer un projet « Bobine ».
