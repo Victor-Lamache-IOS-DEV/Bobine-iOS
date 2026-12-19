@@ -49,12 +49,18 @@ struct FilmDetailView: View {
     }
 
     private var header: some View {
-        ZStack(alignment: .bottomLeading) {
-            Poster(film: film, wide: true)
-                .frame(height: 260)
-                .frame(maxWidth: .infinity)
-                .clipped()
-            LinearGradient(colors: [.clear, .black.opacity(0.2), .black], startPoint: .top, endPoint: .bottom)
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 300)
+            .overlay(alignment: .top) { Poster(film: film, wide: true).frame(height: 260) }
+            .overlay {
+                LinearGradient(colors: [.clear, .black.opacity(0.2), .black], startPoint: .top, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottomLeading) { headerText }
+            .clipped()
+    }
+
+    private var headerText: some View {
             HStack(alignment: .bottom, spacing: 14) {
                 Poster(film: film)
                     .frame(width: 92, height: 138)
@@ -69,8 +75,6 @@ struct FilmDetailView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 6)
-        }
-        .frame(height: 300, alignment: .bottom)
     }
 
     private var facts: some View {

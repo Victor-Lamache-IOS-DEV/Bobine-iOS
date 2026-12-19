@@ -139,17 +139,10 @@ struct MovieDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ZStack(alignment: .bottomLeading) {
-                    ZStack {
-                        Color(white: 0.1)
-                        RemoteImage(url: movie.backdropURL ?? movie.posterURL) { Color(white: 0.1) }
-                    }
-                    .frame(height: 240)
+                RemoteImage(url: movie.backdropURL ?? movie.posterURL) { Color(white: 0.1) }
                     .frame(maxWidth: .infinity)
-                    .clipped()
-                    LinearGradient(colors: [.clear, .black], startPoint: .center, endPoint: .bottom)
-                }
-                .frame(height: 240)
+                    .frame(height: 240)
+                    .overlay { LinearGradient(colors: [.clear, .black], startPoint: .center, endPoint: .bottom) }
 
                 VStack(alignment: .leading, spacing: 14) {
                     Text(movie.title ?? "").font(.title.bold())

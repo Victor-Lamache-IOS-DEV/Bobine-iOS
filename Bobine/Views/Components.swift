@@ -9,9 +9,9 @@ struct Poster: View {
     var body: some View {
         let meta = library.meta[film.id]
         let url = wide ? (meta?.backdropURL ?? film.thumbnailURL ?? meta?.posterURL) : (meta?.posterURL ?? film.thumbnailURL)
-        ZStack {
-            LinearGradient(colors: [Color(white: 0.2), Color(white: 0.08)], startPoint: .top, endPoint: .bottom)
-            RemoteImage(url: url) {
+        RemoteImage(url: url) {
+            ZStack {
+                LinearGradient(colors: [Color(white: 0.2), Color(white: 0.08)], startPoint: .top, endPoint: .bottom)
                 Text(library.title(film))
                     .font(.caption.bold())
                     .multilineTextAlignment(.center)
@@ -19,7 +19,6 @@ struct Poster: View {
                     .padding(8)
             }
         }
-        .clipped()
     }
 }
 
@@ -231,9 +230,9 @@ struct MovieCard: View {
     var body: some View {
         Button { router.movie = movie } label: {
             VStack(alignment: .leading, spacing: 6) {
-                ZStack {
-                    LinearGradient(colors: [Color(white: 0.2), Color(white: 0.08)], startPoint: .top, endPoint: .bottom)
-                    RemoteImage(url: movie.posterURL) {
+                RemoteImage(url: movie.posterURL) {
+                    ZStack {
+                        LinearGradient(colors: [Color(white: 0.2), Color(white: 0.08)], startPoint: .top, endPoint: .bottom)
                         Text(movie.title ?? "").font(.caption.bold()).foregroundStyle(Theme.secondary).padding(8)
                     }
                 }

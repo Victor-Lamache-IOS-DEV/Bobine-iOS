@@ -113,13 +113,19 @@ struct Hero: View {
     let film: Film
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Poster(film: film, wide: true)
-                .frame(height: 460)
-                .frame(maxWidth: .infinity)
-                .clipped()
-            LinearGradient(colors: [.black.opacity(0.5), .clear, .black.opacity(0.6), .black],
-                           startPoint: .top, endPoint: .bottom)
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 480)
+            .overlay { Poster(film: film, wide: true) }
+            .overlay {
+                LinearGradient(colors: [.black.opacity(0.5), .clear, .black.opacity(0.6), .black],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottom) { heroText }
+            .clipped()
+    }
+
+    private var heroText: some View {
             VStack(spacing: 10) {
                 Text(library.title(film))
                     .font(.system(size: 32, weight: .heavy))
@@ -152,9 +158,9 @@ struct Hero: View {
                     }
                     .buttonStyle(BigButton(primary: false))
                 }
-                .padding(.horizontal, 40)
+                .padding(.horizontal, 32)
             }
+            .padding(.horizontal, 16)
             .padding(.bottom, 20)
-        }
     }
 }

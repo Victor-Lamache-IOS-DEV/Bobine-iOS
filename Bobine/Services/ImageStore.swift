@@ -52,13 +52,17 @@ struct RemoteImage<Placeholder: View>: View {
     @State private var image: UIImage?
 
     var body: some View {
-        ZStack {
-            if let image {
-                Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                placeholder()
+        // Color.clear takes exactly the size it is given; the picture fills it and is cropped,
+        // so a wide image can never make the page wider than the screen.
+        Color.clear
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    placeholder()
+                }
             }
-        }
+            .clipped()
         .task(id: url) {
             guard let url else { image = nil; return }
             if let hit = ImageStore.shared.cached(url) { image = hit; return }
